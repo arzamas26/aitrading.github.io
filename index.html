@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>AI - TRADING</title>
+
+<style>
+body {
+    margin:0;
+    background:url("https://i.ibb.co/nNd2kK3z/grchart.jpg") no-repeat center center fixed;
+    background-size:cover;
+    color:white;
+    font-family:Arial;
+}
+button {
+    padding:10px 20px;
+    cursor:pointer;
+}
+#withdrawModal {
+    display:none;
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:rgba(0,0,0,0.7);
+}
+#withdrawBox {
+    background:#111;
+    width:300px;
+    margin:120px auto;
+    padding:20px;
+    position:relative;
+    text-align:center;
+}
+#closeModal {
+    position:absolute;
+    top:5px;
+    right:10px;
+    cursor:pointer;
+    font-weight:bold;
+}
+input {
+    width:90%;
+    padding:8px;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<br>
+<div align="center">
+<h1>AI - TRADING</h1>
+<img src="https://i.ibb.co/m5yvzSmJ/tdstat.png" width="280">
+
+<h2><i>Ваш баланс: <span id="balance">1000</span></i></h2>
+<h2>* * * * * *</h2>
+<h2><i>Доход: <span id="income">0</span></i></h2>
+
+<button onclick="startTrade()"><b>ЗАПУСТИТЬ ТОРГ</b></button>
+<br><br>
+<button onclick="openWithdraw()"><b>ВЫВОД СРЕДСТВ</b></button>
+</div>
+
+<br>
+<div align="justify">
+<h3>* Нажмите на [ЗАПУСТИТЬ ТОРГ] чтобы начать торговлю.</h3>
+<h3>* Нажмите на [ВЫВОД СРЕДСТВ] чтобы вывести свой заработок на карту <u>Visa</u> или <u>Mastercard</u>.</h3>
+<h3>* Минимальная сумма вывода: 500.000.</h3>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО -->
+<div id="withdrawModal">
+    <div id="withdrawBox">
+        <span id="closeModal" onclick="closeWithdraw()">X</span>
+        <h3>Вывод средств</h3>
+        <input type="text" id="cardNumber" placeholder="Введите номер карты" maxlength="16">
+        <br><br>
+        <button onclick="confirmWithdraw()">Подтвердить</button>
+    </div>
+</div>
+
+<script>
+let balance = 1000;
+let income = 0;
+let tradeInterval = null;
+let popupInterval = null;
+
+function updateUI() {
+    document.getElementById("balance").innerText = balance;
+    document.getElementById("income").innerText = income;
+}
+
+function startTrade() {
+    balance = 0;
+    income = 0;
+    updateUI();
+
+    if (tradeInterval) clearInterval(tradeInterval);
+
+    tradeInterval = setInterval(() => {
+        income = Math.floor(Math.random() * (990 - 200 + 1)) + 200;
+        updateUI();
+
+        if (income >= 800 && income <= 980) {
+            balance += income;
+            updateUI();
+        }
+    }, 1000);
+}
+
+function openWithdraw() {
+    document.getElementById("withdrawModal").style.display = "block";
+}
+
+function closeWithdraw() {
+    document.getElementById("withdrawModal").style.display = "none";
+}
+
+function confirmWithdraw() {
+    const card = document.getElementById("cardNumber").value;
+
+    if (!/^\d{16}$/.test(card)) {
+        alert("Введите корректный 16-значный номер карты");
+        return;
+    }
+
+    if (balance < 500000) {
+        alert("Минимальная сумма вывода 500000");
+        return;
+    }
+
+    alert("Ваш запрос принят!!!\nИз-за многочисленных запросов на вывод средств, ваш заработок будет зачислен на указанную вами карту в течении 96 часов с момента подтверждения.");
+
+    clearInterval(tradeInterval);
+    income = 0;
+    balance = 0;
+    updateUI();
+    closeWithdraw();
+}
+
+function randomPopup() {
+    const names = ["Alex", "Ivan", "Nikolay90", "User777", "TraderX", "Yula32"];
+    const name = names[Math.floor(Math.random() * names.length)];
+    const sum = (Math.floor(Math.random() * 9) + 1) * 100000;
+
+    alert(name + " - этот пользователь вывел " + sum.toLocaleString());
+}
+
+popupInterval = setInterval(randomPopup, 90000);
+</script>
+
+</body>
+</html>
